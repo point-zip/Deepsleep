@@ -256,7 +256,8 @@ export const zh = {
   syncServerUrlPlaceholder: 'http://localhost:8080',
   syncCredential: '同步凭据',
   syncCredentialTools: '工具服务 API Key（本机校验）',
-  syncCredentialHash: '服务器只收到 Key 的 SHA-256，原始 Key 不会离开本机。',
+  syncCredentialHash:
+    '服务器只收到 Key 的 SHA-256；会话正文、清单和图片都会先用 Key 加密，服务器无法解密。',
   syncCredentialMissing: '还没有填写工具服务 API Key',
   syncConfigureTools: '配置工具服务',
   syncEnable: '启用同步',
