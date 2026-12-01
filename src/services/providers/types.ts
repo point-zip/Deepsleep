@@ -70,10 +70,10 @@ export type ToolsConfig = {
  * OpenAI Chat Completions 没有标准内置搜索，只能靠客户端工具服务补齐。
  */
 export const PROTOCOL_FEATURES: Record<ProtocolId, ProtocolFeatures> = {
-  anthropic: { thinking: true, search: true, title: false, files: 'api' },
-  openai: { thinking: true, search: false, title: false, files: 'inline' },
-  responses: { thinking: true, search: true, title: false, files: 'inline' },
-  gemini: { thinking: true, search: true, title: false, files: 'inline' },
+  anthropic: { thinking: true, search: true, title: true, files: 'api' },
+  openai: { thinking: true, search: false, title: true, files: 'inline' },
+  responses: { thinking: true, search: true, title: true, files: 'inline' },
+  gemini: { thinking: true, search: true, title: true, files: 'inline' },
 }
 
 /** 协议展示名，设置页的协议下拉框使用 */

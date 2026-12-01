@@ -24,6 +24,7 @@ import {
 import type { ProviderConfig } from '../providers/types.js'
 import { useSettings } from '../settings.js'
 import { extractUrls, runClientTools } from './clientTools.js'
+import { fetchSessionTitle } from './title.js'
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from './branches.js'
 import { recordTombstone } from '../sync/store.js'
 import { requestSync } from '../sync/signals.js'
@@ -1167,9 +1168,20 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           }
         }
         reply = settleReply(reply, 'done', Date.now())
-        // 服务端没有给出标题（或供应商不支持）时，用首条提问的摘要补标题。
+        // 服务端没有给出标题（或供应商不支持）时，用一次极短的请求让模型生成，失败再退回首条提问摘要。
         if (titleRequests.has(controller) && !controller.signal.aborted) {
-          const title = titleFromQuestion(prepared.question.content)
+          let title = ''
+          try {
+            title = await fetchSessionTitle({
+              protocol: provider.protocol,
+              provider: { baseUrl: provider.baseUrl, apiKey: provider.apiKey, model: chat.model },
+              question: prepared.question.content,
+              signal: controller.signal,
+            })
+          } catch {
+            // 标题生成失败不影响回答，交给下面的本地摘要兜底
+          }
+          title ||= titleFromQuestion(prepared.question.content)
           if (title && !get().importingHistory) {
             updateSession(sessionId, (session) => (session.title ? session : { ...session, title }))
           }
