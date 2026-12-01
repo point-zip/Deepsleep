@@ -7,7 +7,7 @@ import { asString, at, isRecord } from '../api/protocols/json.js'
  * 用一个极短的非流式请求，把首条提问压成标题，各协议只负责发请求与取文本。
  */
 const TITLE_PROMPT =
-  '为下面这段用户提问生成一个简短的中文标题，不超过 20 个字，只输出标题本身，不要引号、标点或解释。'
+  'Summarize the user message below as a short conversation title. Reply with the title only: no quotes, no trailing punctuation, no explanation, at most 8 words. Write the title in the same language the user used.'
 
 /** 标题里不需要的装饰：成对引号、结尾标点、换行 */
 const cleanTitle = (value: string) => {
@@ -21,7 +21,7 @@ const cleanTitle = (value: string) => {
   return text
     .replace(/^["'“”‘’《》\s]+|["'“”‘’《》\s]+$/g, '')
     .replace(/[。.!！?？:：;；,，]+$/g, '')
-    .slice(0, 40)
+    .slice(0, 60)
     .trim()
 }
 
