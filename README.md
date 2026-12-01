@@ -108,7 +108,7 @@ Conditional writes use `If-None-Match: *` for the first upload and `If-Match` af
 
 ### Merge behaviour
 
-- Everything uploaded to the sync server or bucket is encrypted with a key derived from the tools service API key (AES-GCM), so the server only stores ciphertext.`n- Sessions merge by id; the newer `updatedAt` wins, and deletions are carried by tombstones so a session deleted on one device is removed on the others.
+- The self-hosted server only stores ciphertext: manifests, session bodies and images are AES-GCM encrypted with a key derived from the tools service API key. Direct S3 needs no key and stores the data as-is, since it is your own bucket.`n- Sessions merge by id; the newer `updatedAt` wins, and deletions are carried by tombstones so a session deleted on one device is removed on the others.
 - The state write is conditional on the remote ETag/revision; if another device wrote first the client re-reads, merges again, and retries once instead of overwriting.
 - Models, branches, citations, and reasoning timings survive a round trip. Image originals are synced; non-image attachments keep metadata only.
 - Sync runs when the page opens, after each reply finishes, and shortly after a local deletion.

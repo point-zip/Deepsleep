@@ -81,7 +81,20 @@ const remote = (config: SyncConfig) => {
 
 export const createTransport = (config: SyncConfig): SyncTransport => {
   const channel = remote(config)
-  const key = () => syncKey(getToolsConfig().apiKey)
+  // 只有自建服务器才加密：它用工具服务 Key 区分用户，加密后服务器看不到内容。
+  // S3 本身就是用户自己的存储，不依赖 Key，明文存取。
+  const key = config.transport === 's3' ? null : () => syncKey(getToolsConfig().apiKey)
+
+  if (!key) {
+    return {
+      readManifest: (signal) => channel.readManifest(signal),
+      writeManifest: (bytes, etag, signal) => channel.writeManifest(bytes, etag, signal),
+      readSession: (id, signal) => channel.readSession(id, signal),
+      writeSession: (id, bytes, signal) => channel.writeSession(id, bytes, signal),
+      readFile: (id, signal) => channel.readFile(id, signal),
+      writeFile: (id, blob, signal) => channel.writeFile(id, blob, signal),
+    }
+  }
 
   return {
     readManifest: async (signal) => {
